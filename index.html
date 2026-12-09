@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMI Smart-Auditor — Sistem Audit Mutu Internal Otomatis Berbasis Regulasi</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f3d5e;
+      --primary-dark: #09263c;
+      --primary-light: #e8f1f8;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --major: #b91c1c;
+      --major-bg: #fee2e2;
+      --minor: #b45309;
+      --minor-bg: #fef3c7;
+      --obs: #1d4ed8;
+      --obs-bg: #dbeafe;
+      --sesuai: #15803d;
+      --sesuai-bg: #dcfce7;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.55;
+    }
+
+    /* Hero Header */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #135d7a 100%);
+      color: var(--white);
+      padding: 1.6rem 2rem;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 4px 16px rgba(9, 38, 60, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    .brand h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.015em; }
+    .brand p { font-size: 0.88rem; opacity: 0.9; margin-top: 0.2rem; max-width: 780px; }
+
+    .container {
+      max-width: 1320px;
+      margin: 1.5rem auto 3.5rem;
+      padding: 0 1.25rem;
+    }
+
+    /* Workflow Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+    @media (max-width: 860px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .stepper { grid-template-columns: 1fr; } }
+
+    .step-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-card.active .step-num { background: var(--primary); color: var(--white); }
+    .step-card strong { display: block; font-size: 0.84rem; color: var(--slate-900); }
+    .step-card span { font-size: 0.76rem; color: var(--slate-500); }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      margin-bottom: 1.35rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .card-header h2 { font-size: 1.06rem; font-weight: 700; color: var(--primary-dark); }
+
+    .dual-upload {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 880px) { .dual-upload { grid-template-columns: 1fr; } }
+
+    .upload-panel {
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 1.1rem;
+      background: var(--slate-50);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .badge-reg { background: var(--accent-light); color: #0f766e; }
+    .badge-doc { background: var(--primary-light); color: var(--primary); }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      background: var(--white);
+      padding: 1.45rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 140px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .dropzone .icon { font-size: 1.9rem; margin-bottom: 0.35rem; pointer-events: none; }
+    .dropzone strong { font-size: 0.92rem; color: var(--slate-900); pointer-events: none; }
+    .dropzone small { font-size: 0.78rem; color: var(--slate-500); margin-top: 0.2rem; pointer-events: none; }
+
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 760px) { .meta-inputs { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+    }
+    .field input, .field select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: var(--white);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; align-items: center; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.05rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: var(--white); }
+    .btn-accent:hover:not(:disabled) { background: #0f766e; }
+    .btn-outline { background: var(--white); color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-secondary { background: var(--slate-200); color: var(--slate-800); }
+    .btn-secondary:hover { background: var(--slate-300); }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.77rem; }
+
+    /* Summary KPI Grid */
+    #auditWorkspace { display: none; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 1.35rem;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      border-left: 5px solid var(--primary);
+    }
+    .kpi-card.k-sesuai { border-left-color: var(--sesuai); }
+    .kpi-card.k-obs { border-left-color: var(--obs); }
+    .kpi-card.k-minor { border-left-color: var(--minor); }
+    .kpi-card.k-major { border-left-color: var(--major); }
+
+    .kpi-card span { display: block; font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; }
+    .kpi-card strong { display: block; font-size: 1.65rem; font-weight: 800; margin: 0.15rem 0; }
+    .kpi-card small { font-size: 0.74rem; color: var(--slate-600); }
+
+    /* Checklist Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: 10px; }
+    table.audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: var(--white);
+    }
+    table.audit-table th, table.audit-table td {
+      border-bottom: 1px solid var(--slate-200);
+      padding: 0.75rem 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.audit-table th {
+      background: var(--primary-dark);
+      color: var(--white);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    table.audit-table tr:hover td { background: #f8fafc; }
+
+    .code-tag {
+      font-family: monospace;
+      font-weight: 800;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 0.2rem 0.48rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      display: inline-block;
+    }
+    .reg-ref {
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      color: #0f766e;
+      background: #f0fdfa;
+      border-left: 3px solid var(--accent);
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    /* Status & Finding Pills */
+    .pill {
+      display: inline-block;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .p-sesuai { background: var(--sesuai-bg); color: var(--sesuai); border: 1px solid #86efac; }
+    .p-obs { background: var(--obs-bg); color: var(--obs); border: 1px solid #93c5fd; }
+    .p-minor { background: var(--minor-bg); color: var(--minor); border: 1px solid #fcd34d; }
+    .p-major { background: var(--major-bg); color: var(--major); border: 1px solid #fca5a5; }
+
+    .status-radios {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-top: 0.45rem;
+      font-size: 0.78rem;
+    }
+    .status-radios label {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .finding-textarea {
+      min-height: 78px;
+      font-size: 0.8rem;
+      margin-top: 0.35rem;
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .evidence-snippet {
+      font-size: 0.77rem;
+      color: var(--slate-700);
+      background: var(--slate-100);
+      padding: 0.45rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Field Audit Verification Card */
+    .field-audit-item {
+      border: 1px solid var(--slate-200);
+      border-left: 5px solid var(--major);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      background: var(--white);
+    }
+    .field-audit-item.minor { border-left-color: var(--minor); }
+    .field-audit-item.obs { border-left-color: var(--obs); }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      #auditWorkspace { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-tag">Sistem Penjaminan Mutu Internal (SPMI) • Audit Desk & Lapangan</div>
+      <h1>AMI Smart-Auditor: Sistem Audit Mutu Internal Otomatis</h1>
+      <p>Evaluasi otomatis dokumen standar program studi terhadap regulasi terbaru (Permendiktisaintek No. 39 Tahun 2025), menghasilkan status S / TS / OB, klasifikasi temuan Mayor, Minor, & Observasi, serta ekspor Daftar Tilik Audit Lapangan (.doc) sesuai format resmi.</p>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Alur Kerja 4 Tahap -->
+  <div class="stepper no-print">
+    <div class="step-card active">
+      <div class="step-num">1</div>
+      <div>
+        <strong>Basis Peraturan Terbaru</strong>
+        <span>Permendiktisaintek No. 39 Tahun 2025 terpasang (atau unggah PDF regulasi pembaruan)</span>
+      </div>
+    </div>
+    <div class="step-card active">
+      <div class="step-num">2</div>
+      <div>
+        <strong>Unggah Dokumen Standar</strong>
+        <span>Unggah dokumen Kurikulum, SK CPL, Matriks CPL–MK, RPS, VMTS, & Berita Acara</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div>
+        <strong>Penilaian Otomatis Daftar Tilik</strong>
+        <span>Pencocokan indikator SKL-01 s.d. SKL-05 → Status S / TS / OB + Mayor / Minor / Observasi</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div>
+        <strong>Daftar Tilik Audit Lapangan</strong>
+        <span>Unduh form Daftar Tilik (.doc) siap isi saat visitasi & Berita Acara AMI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel Unggah Dokumen & Konfigurasi -->
+  <div class="card no-print">
+    <div class="card-header">
+      <h2>1. Unggah Dokumen Standar / Bukti Auditee & Acuan Regulasi</h2>
+      <span style="font-size:0.78rem; color:var(--slate-500);">Mendukung multi-file PDF sekaligus (Kurikulum, RPS, VMTS, Berita Acara)</span>
+    </div>
+
+    <div class="dual-upload">
+      <!-- Kiri: Dokumen Standar & Bukti Auditee -->
+      <div class="upload-panel">
+        <span class="panel-badge badge-doc">📂 Dokumen Auditee (Wajib Diunggah)</span>
+        <label class="dropzone" id="docDropzone" for="auditeePdfInput">
+          <div class="icon">📑</div>
+          <strong>Klik atau seret Dokumen Standar & Bukti Pendukung (PDF)</strong>
+          <small id="auditeeFileLabel">Dapat memilih beberapa file PDF sekaligus (Kurikulum, SK CPL, Matriks CPL–MK, RPS, VMTS, Berita Acara)</small>
+          <input type="file" id="auditeePdfInput" accept=".pdf,application/pdf" multiple />
+        </label>
+      </div>
+
+      <!-- Kanan: Peraturan Terbaru -->
+      <div class="upload-panel">
+        <span class="panel-badge badge-reg">⚖️ Peraturan Acuan Terbaru (Default Aktif)</span>
+        <label class="dropzone" id="regDropzone" for="regPdfInput">
+          <div class="icon">📜</div>
+          <strong>Permendiktisaintek No. 39 Tahun 2025 (Sudah Terintegrasi)</strong>
+          <small id="regFileLabel">Pasal 6–10 (Standar Kompetensi Lulusan & CPL) aktif. Klik/seret di sini jika ingin mengganti dengan PDF peraturan lain.</small>
+          <input type="file" id="regPdfInput" accept=".pdf,application/pdf" />
+        </label>
+      </div>
+    </div>
+
+    <div class="meta-inputs">
+      <div class="field">
+        <label>Standar Mutu yang Diaudit</label>
+        <select id="standardSelect">
+          <option value="SKL" selected>Standar Kompetensi Lulusan (SKL-01 s.d. SKL-05)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fakultas / Program Studi (Auditee)</label>
+        <input type="text" id="auditeeName" placeholder="Contoh: FKIP / Pendidikan Bahasa Inggris" />
+      </div>
+      <div class="field">
+        <label>Nama Pejabat Auditee (Kaprodi / Dekan)</label>
+        <input type="text" id="auditeeOfficial" placeholder="Contoh: Dr. Ahmad Syafi'i, M.Pd." />
+      </div>
+    </div>
+
+    <div class="meta-inputs" style="margin-top:0.75rem;">
+      <div class="field">
+        <label>Ketua Auditor Internal</label>
+        <input type="text" id="auditorLead" placeholder="Contoh: Zainal Abidin, S.Si., M.Pd." />
+      </div>
+      <div class="field">
+        <label>Anggota Auditor 1</label>
+        <input type="text" id="auditorMember1" placeholder="Contoh: Ahmad Rif'an Najih, M.Pd." />
+      </div>
+      <div class="field">
+        <label>Anggota Auditor 2 / Kota Penetapan</label>
+        <input type="text" id="auditorMember2" placeholder="Contoh: Tim SPMI | Kota: Surabaya" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="btnRunAudit" disabled>⚡ Jalankan Audit Otomatis Sekarang</button>
+      <button type="button" class="btn-outline" id="btnDemoAudit">🧪 Simulasi Audit Otomatis (Contoh Dokumen Prodi)</button>
+      <button type="button" class="btn-secondary" id="btnAddCustomItem">+ Tambah Butir Daftar Tilik</button>
+      <button type="button" class="btn-secondary" id="btnReset">↺ Reset</button>
+    </div>
+
+    <details style="margin-top:0.9rem; border-top:1px solid var(--slate-200); padding-top:0.75rem;">
+      <summary style="font-size:0.82rem; font-weight:600; color:var(--primary); cursor:pointer;">Alternatif: Tempelkan teks dokumen kurikulum / bukti pendukung jika PDF berupa hasil scan gambar</summary>
+      <textarea id="manualAuditeeText" rows="4" style="margin-top:0.5rem;" placeholder="Tempelkan teks dokumen kurikulum, rumusan CPL, pemetaan VMTS, matriks CPL–MK, atau berita acara rapat di sini..."></textarea>
+      <div class="btn-row" style="margin-top:0.5rem;">
+        <button type="button" class="btn-primary btn-sm" id="btnRunFromText">⚡ Audit dari Teks Manual</button>
+      </div>
+    </details>
+  </div>
+
+  <!-- Workspace Hasil Audit Desk & Daftar Tilik -->
+  <section id="auditWorkspace">
+    <!-- KPI Ringkasan -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Daftar Tilik Audit Desk -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>2. Hasil Audit Dokumen (Desk Evaluation) — Daftar Tilik Standar Kompetensi Lulusan</h2>
+          <p id="auditMetaSubtitle" style="font-size:0.8rem; color:var(--slate-500); margin-top:0.15rem;"></p>
+        </div>
+        <div class="btn-row no-print" style="margin-top:0;">
+          <button type="button" class="btn-primary" id="btnExportDaftarTilik">📋 Unduh Daftar Tilik Audit Lapangan (.doc)</button>
+          <button type="button" class="btn-accent" id="btnExportWord">📥 Unduh Berita Acara Temuan AMI (.doc)</button>
+          <button type="button" class="btn-outline" onclick="window.print()">🖨️ Cetak Kertas Kerja (PDF)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th style="width:78px;">Butir Mutu</th>
+              <th style="width:27%;">Referensi / Indikator Standar & Pertanyaan Daftar Tilik</th>
+              <th style="width:17%;">Bukti Dokumen Pendukung</th>
+              <th style="width:155px;">Status (S / TS / OB) & Kategori Temuan</th>
+              <th>Catatan Temuan Otomatis / Bukti Lapangan</th>
+            </tr>
+          </thead>
+          <tbody id="checklistTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tahap Lanjutan: Kertas Kerja Audit Lapangan -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>3. Catatan Observasi Audit Lapangan (Opsional — Kosongkan Jika Belum Audit Lapangan)</h2>
+          <p style="font-size:0.8rem; color:var(--slate-500); margin-top:0.15rem;">Kolom <strong>Hasil Observasi (diisi saat Audit Lapangan)</strong> pada file Word Daftar Tilik akan <strong>otomatis kosong</strong> jika kolom di bawah tidak diisi, atau terisi sesuai hasil klarifikasi audit lapangan yang Anda inputkan.</p>
+        </div>
+      </div>
+      <div id="fieldAuditContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  if (typeof window.pdfjsLib !== 'undefined') {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  let auditeeCombinedText = '';
+  let auditeeFileNames = [];
+  let auditeeTotalPages = 0;
+  let customRegulationText = '';
+  let customRegulationName = 'Permendiktisaintek No. 39 Tahun 2025 tentang Penjaminan Mutu Pendidikan Tinggi';
+
+  // Definisi Daftar Tilik Standar Kompetensi Lulusan + rujukan Pasal 6-10 Permendiktisaintek 39/2025
+  const DEFAULT_SKL_CHECKLIST = [
+    {
+      kode: 'SKL-01',
+      pernyataan: 'Rumusan Capaian Pembelajaran Lulusan (CPL) mengacu pada jenjang KKNI dan SN-Dikti.',
+      pertanyaanLapangan: 'Bagaimana mekanisme penyusunan rumusan CPL program studi dan apakah sudah disesuaikan dengan level KKNI serta Permendiktisaintek No. 39 Tahun 2025?',
+      regulasi: 'Permendiktisaintek No. 39 Tahun 2025 Pasal 6 ayat (3) & Pasal 8 ayat (2) huruf b: CPL disusun dengan memperhatikan Kerangka Kualifikasi Nasional Indonesia (KKNI) dan memenuhi kompetensi utama jenjang (Pasal 9).',
+      bukti: 'Dokumen kurikulum, SK penetapan CPL, matrik KKNI–CPL',
+      evaluate: (txt) => {
+        const hasCPL = /(capaian pembelajaran lulusan|\bcpl\b)/i.test(txt);
+        const hasKKNI = /(kkni|kerangka kualifikasi nasional|level\s*[56789]|jenjang\s*sarjana|jenjang\s*magister|jenjang\s*doktor)/i.test(txt);
+        const hasSNDikti = /(sn[\s-]?dikti|standar nasional pendidikan tinggi|permendiktisaintek|39\s*tahun\s*2025|53\s*tahun\s*2023)/i.test(txt);
+        const hasSK = /(surat keputusan|\bsk\b|penetapan|matriks?\s*kkni)/i.test(txt);
+
+        if (hasCPL && hasKKNI && hasSNDikti && hasSK) {
+          return {
+            status: 'S',
+            severity: 'Sesuai',
+            docAvailable: true,
+            evidence: 'Terdeteksi dokumen kurikulum/SK penetapan CPL yang secara eksplisit merujuk pada jenjang KKNI dan SN-Dikti.',
+            note: 'Sesuai (S). Rumusan CPL telah merujuk pada jenjang KKNI dan regulasi SN-Dikti (Permendiktisaintek No. 39 Tahun 2025).'
+          };
+        }
+        if (hasCPL && (hasKKNI || hasSNDikti)) {
+          return {
+            status: 'OB',
+            severity: 'Observasi',
+            docAvailable: true,
+            evidence: `CPL terdeteksi, namun ${!hasSK ? 'SK penetapan CPL/matriks KKNI–CPL' : 'rujukan eksplisit Permendiktisaintek 39/2025'} belum terbaca lengkap dalam dokumen.`,
+            note: 'Observasi (OB). Perlu verifikasi saat audit lapangan terkait keberadaan SK penetapan CPL terbaru dan pemutakhiran rujukan ke Permendiktisaintek No. 39 Tahun 2025.'
+          };
+        }
+        if (hasCPL) {
+          return {
+            status: 'TS',
+            severity: 'Minor',
+            docAvailable: true,
+            evidence: 'Rumusan CPL ditemukan, tetapi tidak ditemukan rujukan eksplisit terhadap jenjang KKNI maupun SN-Dikti.',
+            note: 'Ketidaksesuaian Minor (TS). Dokumen kurikulum belum mencantumkan matriks kesetaraan KKNI–CPL dan dasar regulasi SN-Dikti.'
+          };
+        }
+        return {
+          status: 'TS',
+          severity: 'Mayor',
+          docAvailable: false,
+          evidence: 'Tidak ditemukan dokumen rumusan CPL, SK penetapan CPL, maupun matriks KKNI–CPL.',
+          note: 'Ketidaksesuaian Mayor (TS). Standar wajib sesuai Pasal 6 & Pasal 8 Permendiktisaintek No. 39 Tahun 2025 belum terpenuhi.'
+        };
+      }
+    },
+    {
+      kode: 'SKL-02',
+      pernyataan: 'CPL mencakup unsur sikap, pengetahuan, dan keterampilan (umum & khusus) secara jelas dan terukur.',
+      pertanyaanLapangan: 'Apakah rumusan CPL sudah mencakup seluruh unsur sikap, pengetahuan, keterampilan umum, dan keterampilan khusus secara jelas dan terukur? Tunjukkan pada dokumen kurikulum.',
+      regulasi: 'Permendiktisaintek No. 39 Tahun 2025 Pasal 6 ayat (1) & Pasal 7 huruf a–e: Kesatuan kompetensi sikap, pengetahuan, keterampilan umum, dan keterampilan/kecakapan spesifik yang terukur.',
+      bukti: 'Naskah akademik kurikulum, CPL prodi',
+      evaluate: (txt) => {
+        const hasSikap = /(sikap|beriman|bertakwa|berakhlak|pancasila|\bs\d+\b)/i.test(txt);
+        const hasPengetahuan = /(pengetahuan|penguasaan ilmu|konsep teoretis|\bp\d+\b|\bpp\d+\b)/i.test(txt);
+        const hasKU = /(keterampilan umum|kecakapan umum|\bku\d+\b)/i.test(txt);
+        const hasKK = /(keterampilan khusus|kecakapan spesifik|\bkk\d+\b)/i.test(txt);
+        const count = [hasSikap, hasPengetahuan, hasKU, hasKK].filter(Boolean).length;
+
+        if (count === 4) {
+          return {
+            status: 'S',
+            severity: 'Sesuai',
+            docAvailable: true,
+            evidence: 'Keempat unsur CPL (Sikap, Pengetahuan, Keterampilan Umum, dan Keterampilan Khusus) terdeteksi dalam naskah kurikulum.',
+            note: 'Sesuai (S). Rumusan CPL telah mencakup unsur sikap, pengetahuan, keterampilan umum, dan keterampilan khusus secara lengkap.'
+          };
+        }
+        if (count >= 2) {
+          const missing = [];
+          if (!hasSikap) missing.push('Sikap');
+          if (!hasPengetahuan) missing.push('Pengetahuan');
+          if (!hasKU) missing.push('Keterampilan Umum');
+          if (!hasKK) missing.push('Keterampilan Khusus');
+          return {
+            status: 'TS',
+            severity: 'Minor',
+            docAvailable: true,
+            evidence: `Baru terdeteksi ${count} dari 4 unsur CPL; unsur ${missing.join(', ')} belum teridentifikasi jelas.`,
+            note: `Ketidaksesuaian Minor (TS). Lengkapi dan perjelas rumusan unsur ${missing.join(', ')} dengan kata kerja operasional yang terukur.`
+          };
+        }
+        return {
+          status: 'TS',
+          severity: 'Mayor',
+          docAvailable: false,
+          evidence: 'Struktur unsur CPL (sikap, pengetahuan, keterampilan umum & khusus) tidak terdeteksi dalam dokumen.',
+          note: 'Ketidaksesuaian Mayor (TS). Naskah akademik kurikulum belum memuat rincian kompetensi sesuai Pasal 6–7 Permendiktisaintek No. 39 Tahun 2025.'
+        };
+      }
+    },
+    {
+      kode: 'SKL-03',
+      pernyataan: 'Rumusan CPL selaras dengan visi, misi, dan profil lulusan program studi.',
+      pertanyaanLapangan: 'Bagaimana keselarasan antara visi, misi, tujuan, sasaran (VMTS), profil lulusan, dan rumusan CPL program studi?',
+      regulasi: 'Permendiktisaintek No. 39 Tahun 2025 Pasal 8 ayat (2) huruf a, e, f: Penyusunan CPL memperhatikan visi dan misi perguruan tinggi, ranah keilmuan, serta kompetensi utama lulusan program studi.',
+      bukti: 'Dokumen VMTS, profil lulusan, pemetaan VMTS–CPL',
+      evaluate: (txt) => {
+        const hasVMTS = /(visi|misi|tujuan|sasaran|\bvmts\b)/i.test(txt);
+        const hasProfil = /(profil lulusan|peran lulusan|profesi lulusan)/i.test(txt);
+        const hasMap = /(pemetaan|matriks?\s*(?:vmts|visi|profil)|keselarasan|keterkaitan)/i.test(txt);
+
+        if (hasVMTS && hasProfil && hasMap) {
+          return {
+            status: 'S',
+            severity: 'Sesuai',
+            docAvailable: true,
+            evidence: 'Terdeteksi dokumen VMTS, deskripsi Profil Lulusan, serta matriks pemetaan keselarasan VMTS–Profil–CPL.',
+            note: 'Sesuai (S). Rumusan CPL telah diturunkan secara konsisten dari VMTS dan profil lulusan program studi.'
+          };
+        }
+        if (hasVMTS && hasProfil) {
+          return {
+            status: 'OB',
+            severity: 'Observasi',
+            docAvailable: true,
+            evidence: 'Dokumen VMTS dan Profil Lulusan tersedia, namun tabel/matriks pemetaan eksplisit antara VMTS–Profil–CPL belum ditemukan.',
+            note: 'Observasi (OB). Lengkapi matriks pemetaan VMTS–Profil Lulusan–CPL dan konfirmasi saat audit lapangan.'
+          };
+        }
+        return {
+          status: 'TS',
+          severity: 'Minor',
+          docAvailable: false,
+          evidence: 'Keterkaitan antara VMTS, Profil Lulusan, dan rumusan CPL belum terdokumentasi.',
+          note: 'Ketidaksesuaian Minor (TS). Susun dokumen profil lulusan dan matriks pemetaan keselarasan dengan VMTS serta CPL.'
+        };
+      }
+    },
+    {
+      kode: 'SKL-04',
+      pernyataan: 'Perumusan dan peninjauan CPL melibatkan pemangku kepentingan internal dan eksternal (dosen, mahasiswa, alumni, pengguna lulusan).',
+      pertanyaanLapangan: 'Siapa saja pemangku kepentingan internal (dosen, mahasiswa) dan eksternal (alumni, pengguna lulusan/DUDIKA, asosiasi prodi) yang dilibatkan dalam perumusan/peninjauan CPL? Tunjukkan bukti berita acara, notulensi, dan daftar hadirnya.',
+      regulasi: 'Permendiktisaintek No. 39 Tahun 2025 Pasal 8 ayat (1) & Pasal 10: CPL disusun UPPS dengan melibatkan pemangku kepentingan, DUDIKA, dan asosiasi program studi sejenis.',
+      bukti: 'Berita acara rapat, notulensi, daftar hadir, masukan stakeholder',
+      evaluate: (txt) => {
+        const hasBA = /(berita acara|notulensi|notulen|daftar hadir|lokakarya|workshop kurikulum|peninjauan kurikulum)/i.test(txt);
+        const internal = /(dosen|mahasiswa)/i.test(txt);
+        const eksternal = /(alumni|pengguna lulusan|stakeholder|pemangku kepentingan|dudika|dunia usaha|dunia industri|asosiasi)/i.test(txt);
+
+        if (hasBA && internal && eksternal) {
+          return {
+            status: 'S',
+            severity: 'Sesuai',
+            docAvailable: true,
+            evidence: 'Terdeteksi bukti berita acara/notulensi peninjauan kurikulum yang melibatkan unsur internal (dosen/mahasiswa) dan eksternal (alumni/pengguna lulusan/DUDIKA).',
+            note: 'Sesuai (S). Mekanisme pelibatan pemangku kepentingan internal dan eksternal terdokumentasi.'
+          };
+        }
+        if (hasBA || eksternal) {
+          return {
+            status: 'OB',
+            severity: 'Observasi',
+            docAvailable: true,
+            evidence: 'Terdapat indikasi peninjauan kurikulum/masukan stakeholder, namun kelengkapan berita acara, notulensi, dan daftar hadir seluruh unsur perlu diverifikasi.',
+            note: 'Observasi (OB). Periksa bukti fisik daftar hadir, notulensi, dan rekaman masukan alumni/pengguna lulusan saat audit lapangan.'
+          };
+        }
+        return {
+          status: 'TS',
+          severity: 'Mayor',
+          docAvailable: false,
+          evidence: 'Tidak ditemukan bukti berita acara, notulensi, maupun daftar hadir keterlibatan pemangku kepentingan internal dan eksternal.',
+          note: 'Ketidaksesuaian Mayor (TS). Tidak ada bukti pemenuhan Pasal 8 ayat (1) Permendiktisaintek No. 39 Tahun 2025 terkait keterlibatan pemangku kepentingan/DUDIKA.'
+        };
+      }
+    },
+    {
+      kode: 'SKL-05',
+      pernyataan: 'CPL dipetakan ke dalam mata kuliah (matriks CPL–MK) dan dijabarkan menjadi Sub-CPMK pada RPS.',
+      pertanyaanLapangan: 'Bagaimana distribusi CPL ke seluruh mata kuliah dalam matriks CPL–MK dan apakah setiap RPS sudah menjabarkan CPMK serta Sub-CPMK yang selaras?',
+      regulasi: 'Permendiktisaintek No. 39 Tahun 2025 Pasal 8 ayat (4)–(5) & Pasal 12: CPL disusun ke dalam mata kuliah yang memiliki CPMK berkontribusi pada CPL serta dirumuskan dalam perencanaan pembelajaran (RPS).',
+      bukti: 'Matriks CPL–MK, dokumen RPS seluruh mata kuliah',
+      evaluate: (txt) => {
+        const hasMatriksMK = /(matriks?\s*cpl[\s–-]*mk|peta kurikulum|sebaran mata kuliah|organisasi mata kuliah)/i.test(txt);
+        const hasCPMK = /(cpmk|capaian pembelajaran mata kuliah)/i.test(txt);
+        const hasSubCPMK = /(sub[\s-]*cpmk|kemampuan akhir yang direncanakan)/i.test(txt);
+        const hasRPS = /(rencana pembelajaran semester|\brps\b)/i.test(txt);
+
+        if (hasMatriksMK && hasCPMK && hasSubCPMK && hasRPS) {
+          return {
+            status: 'S',
+            severity: 'Sesuai',
+            docAvailable: true,
+            evidence: 'Terdeteksi matriks pemetaan CPL–MK serta penjabaran CPMK dan Sub-CPMK di dalam dokumen RPS.',
+            note: 'Sesuai (S). Pemetaan CPL ke mata kuliah dan penjabaran Sub-CPMK dalam RPS telah tersedia.'
+          };
+        }
+        if (hasMatriksMK && (hasCPMK || hasRPS)) {
+          return {
+            status: 'OB',
+            severity: 'Observasi',
+            docAvailable: true,
+            evidence: 'Matriks CPL–MK terdeteksi, namun kelengkapan penjabaran Sub-CPMK pada seluruh dokumen RPS mata kuliah perlu dicek sampelnya di lapangan.',
+            note: 'Observasi (OB). Lakukan uji petik (sampling) dokumen RPS seluruh mata kuliah pada saat audit lapangan untuk memastikan kesesuaian Sub-CPMK.'
+          };
+        }
+        if (hasMatriksMK || hasRPS) {
+          return {
+            status: 'TS',
+            severity: 'Minor',
+            docAvailable: true,
+            evidence: 'Baru ditemukan sebagian dokumen (matriks CPL–MK atau RPS), belum menunjukkan kesinambungan CPL → CPMK → Sub-CPMK.',
+            note: 'Ketidaksesuaian Minor (TS). Lengkapi matriks pemetaan CPL–MK dan pastikan seluruh RPS memuat CPMK serta Sub-CPMK.'
+          };
+        }
+        return {
+          status: 'TS',
+          severity: 'Mayor',
+          docAvailable: false,
+          evidence: 'Tidak ditemukan matriks CPL–MK maupun dokumen RPS mata kuliah.',
+          note: 'Ketidaksesuaian Mayor (TS). Belum memenuhi Pasal 8 ayat (4)–(5) dan Pasal 12 Permendiktisaintek No. 39 Tahun 2025.'
+        };
+      }
+    }
+  ];
+
+  let activeChecklistState = [];
+
+  // PDF Extraction Helper
+  async function extractPdfFile(file) {
+    if (typeof window.pdfjsLib === 'undefined') {
+      throw new Error('Library PDF.js belum termuat. Periksa koneksi internet atau gunakan input teks manual.');
+    }
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    let text = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += '\n' + content.items.map(it => it.str).join(' ');
+    }
+    return { text, pages: pdf.numPages };
+  }
+
+  // Handle Auditee Multi-PDF Upload
+  const auditeeInput = document.getElementById('auditeePdfInput');
+  const auditeeLabel = document.getElementById('auditeeFileLabel');
+  const btnRunAudit = document.getElementById('btnRunAudit');
+
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+
+  const docDropzone = document.getElementById('docDropzone');
+  docDropzone.addEventListener('dragover', e => { e.preventDefault(); docDropzone.classList.add('dragover'); });
+  docDropzone.addEventListener('dragleave', () => docDropzone.classList.remove('dragover'));
+  docDropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    docDropzone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files.length) handleAuditeeFiles(e.dataTransfer.files);
+  });
+  auditeeInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files.length) handleAuditeeFiles(e.target.files);
+  });
+
+  async function handleAuditeeFiles(fileList) {
+    const files = Array.from(fileList).filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    if (!files.length) {
+      alert('Mohon unggah file berformat PDF (.pdf).');
+      return;
+    }
+    auditeeLabel.textContent = `Mengekstrak ${files.length} dokumen PDF auditee...`;
+    btnRunAudit.disabled = true;
+
+    try {
+      let combined = '';
+      let totalPages = 0;
+      auditeeFileNames = [];
+      for (const f of files) {
+        const res = await extractPdfFile(f);
+        combined += `\n=== DOKUMEN: ${f.name} ===\n` + res.text;
+        totalPages += res.pages;
+        auditeeFileNames.push(f.name);
+      }
+      auditeeCombinedText = combined;
+      auditeeTotalPages = totalPages;
+      auditeeLabel.textContent = `${files.length} dokumen siap diaudit (${totalPages} halaman): ${auditeeFileNames.join(', ')}`;
+      btnRunAudit.disabled = false;
+      executeAutomatedAudit(auditeeCombinedText, auditeeFileNames.join(', '));
+    } catch (err) {
+      console.error(err);
+      auditeeLabel.textContent = `Gagal membaca PDF: ${err.message}`;
+    }
+  }
+
+  // Handle Optional Regulation PDF Upload
+  const regInput = document.getElementById('regPdfInput');
+  const regLabel = document.getElementById('regFileLabel');
+  const regDropzone = document.getElementById('regDropzone');
+
+  regDropzone.addEventListener('dragover', e => { e.preventDefault(); regDropzone.classList.add('dragover'); });
+  regDropzone.addEventListener('dragleave', () => regDropzone.classList.remove('dragover'));
+  regDropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    regDropzone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files.length) handleRegFile(e.dataTransfer.files[0]);
+  });
+  regInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files.length) handleRegFile(e.target.files[0]);
+  });
+
+  async function handleRegFile(file) {
+    if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+      alert('Mohon unggah file regulasi berformat PDF (.pdf).');
+      return;
+    }
+    regLabel.textContent = `Membaca regulasi: ${file.name}...`;
+    try {
+      const res = await extractPdfFile(file);
+      customRegulationText = res.text;
+      customRegulationName = `${file.name} (${res.pages} halaman)`;
+      regLabel.textContent = `Regulasi aktif diperbarui: ${customRegulationName}`;
+      if (auditeeCombinedText.trim()) {
+        executeAutomatedAudit(auditeeCombinedText, auditeeFileNames.join(', '));
+      }
+    } catch (err) {
+      regLabel.textContent = `Gagal memuat regulasi: ${err.message}`;
+    }
+  }
+
+  btnRunAudit.addEventListener('click', () => {
+    if (!auditeeCombinedText.trim()) {
+      alert('Unggah dokumen PDF auditee terlebih dahulu atau gunakan simulasi.');
+      return;
+    }
+    executeAutomatedAudit(auditeeCombinedText, auditeeFileNames.join(', '));
+  });
+
+  document.getElementById('btnRunFromText').addEventListener('click', () => {
+    const txt = document.getElementById('manualAuditeeText').value.trim();
+    if (!txt) {
+      alert('Tempelkan teks dokumen standar terlebih dahulu.');
+      return;
+    }
+    auditeeCombinedText = txt;
+    auditeeFileNames = ['Input Teks Manual'];
+    auditeeTotalPages = 0;
+    executeAutomatedAudit(txt, 'Input Teks Manual');
+  });
+
+  // Simulasi Audit Otomatis
+  document.getElementById('btnDemoAudit').addEventListener('click', () => {
+    const demoText = `
+      DOKUMEN KURIKULUM PROGRAM STUDI SARJANA
+      Visi Misi Tujuan dan Sasaran (VMTS) Program Studi dirumuskan selaras dengan visi perguruan tinggi.
+      Profil Lulusan Program Studi: 1. Pendidik inovatif, 2. Peneliti pendidikan, 3. Pengembang media pembelajaran.
+      Surat Keputusan Dekan tentang Penetapan Capaian Pembelajaran Lulusan (CPL) mengacu pada jenjang KKNI Level 6 dan SN-Dikti (Permendiktisaintek No. 39 Tahun 2025).
+      Matriks KKNI-CPL terlampir pada naskah akademik kurikulum.
+      Rumusan Capaian Pembelajaran Lulusan (CPL) mencakup:
+      1. Unsur Sikap (S1-S5) berkarakter Pancasila dan berakhlak mulia.
+      2. Unsur Pengetahuan (P1-P4) menguasai konsep teoretis bidang keilmuan.
+      3. Unsur Keterampilan Umum (KU1-KU4) mampu berpikir kritis dan mandiri.
+      (Catatan: Unsur Keterampilan Khusus belum dirinci secara terpisah dalam tabel).
+      Pemetaan CPL ke dalam Mata Kuliah tersedia dalam bentuk Matriks CPL-MK dan Rencana Pembelajaran Semester (RPS) sebagian mata kuliah.
+    `;
+    if (!document.getElementById('auditeeName').value.trim()) {
+      document.getElementById('auditeeName').value = 'FKIP / Pendidikan Bahasa Inggris';
+    }
+    if (!document.getElementById('auditeeOfficial').value.trim()) {
+      document.getElementById('auditeeOfficial').value = "Dr. Ahmad Syafi'i, M.Pd.";
+    }
+    if (!document.getElementById('auditorLead').value.trim()) {
+      document.getElementById('auditorLead').value = 'Zainal Abidin, S.Si., M.Pd.';
+    }
+    if (!document.getElementById('auditorMember1').value.trim()) {
+      document.getElementById('auditorMember1').value = "Ahmad Rif'an Najih, M.Pd.";
+    }
+    auditeeCombinedText = demoText;
+    auditeeFileNames = ['Dokumen_Kurikulum_&_SK_CPL_Prodi.pdf'];
+    auditeeTotalPages = 42;
+    executeAutomatedAudit(demoText, 'Dokumen_Kurikulum_&_SK_CPL_Prodi.pdf');
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    auditeeCombinedText = '';
+    auditeeFileNames = [];
+    auditeeTotalPages = 0;
+    auditeeInput.value = '';
+    document.getElementById('manualAuditeeText').value = '';
+    auditeeLabel.textContent = 'Dapat memilih beberapa file PDF sekaligus (Kurikulum, SK CPL, Matriks CPL–MK, RPS, VMTS, Berita Acara)';
+    btnRunAudit.disabled = true;
+    document.getElementById('auditWorkspace').style.display = 'none';
+  });
+
+  document.getElementById('btnAddCustomItem').addEventListener('click', () => {
+    const nextNum = String(activeChecklistState.length + 1).padStart(2, '0');
+    const kode = prompt('Masukkan Referensi / Kode Butir Mutu (misal SKL-06):', `SKL-${nextNum}`);
+    if (!kode) return;
+    const pernyataan = prompt('Masukkan Indikator Standar (Referensi / Butir Mutu):');
+    if (!pernyataan) return;
+    const pertanyaanLapangan = prompt('Masukkan Pertanyaan Daftar Tilik yang mengacu pada indikator standar tersebut:', `Bagaimana implementasi dan bukti pemenuhan indikator: ${pernyataan}?`);
+    const bukti = prompt('Masukkan Bukti Dokumen Pendukung yang diminta:', 'Dokumen pendukung terkait');
+
+    if (document.getElementById('auditWorkspace').style.display === 'none') {
+      activeChecklistState = DEFAULT_SKL_CHECKLIST.map(item => ({
+        kode: item.kode,
+        pernyataan: item.pernyataan,
+        pertanyaanLapangan: item.pertanyaanLapangan,
+        regulasi: item.regulasi,
+        bukti: item.bukti,
+        docAvailable: false,
+        status: 'OB',
+        severity: 'Observasi',
+        evidence: 'Menunggu evaluasi dokumen atau verifikasi lapangan.',
+        note: 'Observasi (OB). Perlu diperiksa saat audit lapangan.',
+        fieldNote: ''
+      }));
+      document.getElementById('auditWorkspace').style.display = 'block';
+    }
+
+    activeChecklistState.push({
+      kode: kode.trim(),
+      pernyataan: pernyataan.trim(),
+      pertanyaanLapangan: (pertanyaanLapangan || pernyataan).trim(),
+      regulasi: `Acuan: ${customRegulationName}`,
+      bukti: (bukti || '-').trim(),
+      docAvailable: false,
+      status: 'OB',
+      severity: 'Observasi',
+      evidence: 'Butir tambahan auditor — siap diverifikasi.',
+      note: 'Observasi (OB). Lakukan pemeriksaan dokumen dan wawancara auditee.',
+      fieldNote: ''
+    });
+    renderWorkspace();
+  });
+
+  function executeAutomatedAudit(docText, sourceNames) {
+    activeChecklistState = DEFAULT_SKL_CHECKLIST.map(item => {
+      const res = item.evaluate(docText, customRegulationText);
+      return {
+        kode: item.kode,
+        pernyataan: item.pernyataan,
+        pertanyaanLapangan: item.pertanyaanLapangan,
+        regulasi: item.regulasi,
+        bukti: item.bukti,
+        docAvailable: res.docAvailable,
+        status: res.status,
+        severity: res.severity,
+        evidence: res.evidence,
+        note: res.note,
+        fieldNote: ''
+      };
+    });
+
+    document.getElementById('auditWorkspace').style.display = 'block';
+    const auditee = document.getElementById('auditeeName').value.trim() || 'Unit / Program Studi Auditee';
+    const auditor = document.getElementById('auditorLead').value.trim() || 'Tim Auditor Mutu Internal';
+    document.getElementById('auditMetaSubtitle').textContent =
+      `Auditee: ${auditee} • Ketua Auditor: ${auditor} • Regulasi: ${customRegulationName} • Sumber: ${sourceNames}`;
+
+    renderWorkspace();
+    document.getElementById('auditWorkspace').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function renderWorkspace() {
+    const total = activeChecklistState.length;
+    const countS = activeChecklistState.filter(i => i.status === 'S').length;
+    const countOB = activeChecklistState.filter(i => i.severity === 'Observasi').length;
+    const countMinor = activeChecklistState.filter(i => i.severity === 'Minor').length;
+    const countMajor = activeChecklistState.filter(i => i.severity === 'Mayor').length;
+    const compliancePct = total > 0 ? Math.round((countS / total) * 100) : 0;
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <span>Kepatuhan Standar</span>
+        <strong>${compliancePct}%</strong>
+        <small>${countS} dari ${total} butir berstatus Sesuai (S)</small>
+      </div>
+      <div class="kpi-card k-sesuai">
+        <span>Sesuai (S)</span>
+        <strong style="color:var(--sesuai)">${countS}</strong>
+        <small>Bukti dokumen lengkap</small>
+      </div>
+      <div class="kpi-card k-obs">
+        <span>Observasi (OB)</span>
+        <strong style="color:var(--obs)">${countOB}</strong>
+        <small>Perlu klarifikasi lapangan</small>
+      </div>
+      <div class="kpi-card k-minor">
+        <span>Temuan Minor (TS)</span>
+        <strong style="color:var(--minor)">${countMinor}</strong>
+        <small>Ketidaksesuaian parsial</small>
+      </div>
+      <div class="kpi-card k-major">
+        <span>Temuan Mayor (TS)</span>
+        <strong style="color:var(--major)">${countMajor}</strong>
+        <small>Wajib PTK prioritas tinggi</small>
+      </div>
+    `;
+
+    // Render Tabel Daftar Tilik
+    const tbody = document.getElementById('checklistTableBody');
+    tbody.innerHTML = activeChecklistState.map((item, idx) => {
+      let badgeClass = 'p-sesuai';
+      let badgeText = 'S — Sesuai';
+      if (item.severity === 'Observasi') { badgeClass = 'p-obs'; badgeText = 'OB — Observasi'; }
+      else if (item.severity === 'Minor') { badgeClass = 'p-minor'; badgeText = 'TS — Minor'; }
+      else if (item.severity === 'Mayor') { badgeClass = 'p-major'; badgeText = 'TS — Mayor'; }
+
+      return `
+        <tr>
+          <td><span class="code-tag">${item.kode}</span></td>
+          <td>
+            <div style="font-size:0.74rem; font-weight:700; color:var(--primary); text-transform:uppercase; margin-bottom:0.15rem;">Indikator Standar (Referensi):</div>
+            <strong>${item.pernyataan}</strong>
+            <div style="margin-top:0.45rem; font-size:0.81rem; color:var(--slate-800); background:#f1f5f9; padding:0.4rem 0.55rem; border-radius:6px;">
+              <strong>Pertanyaan Daftar Tilik:</strong> ${item.pertanyaanLapangan}
+            </div>
+            <div class="reg-ref">${item.regulasi}</div>
+          </td>
+          <td>
+            <div>${item.bukti}</div>
+            <div style="margin-top:0.45rem; font-size:0.76rem; color:var(--slate-700);" class="no-print">
+              <label style="cursor:pointer; font-weight:600;">
+                <input type="checkbox" ${item.docAvailable ? 'checked' : ''} onchange="updateDocAvail(${idx}, this.checked)"> Dokumen Ada
+              </label>
+            </div>
+          </td>
+          <td>
+            <span class="pill ${badgeClass}">${badgeText}</span>
+            <div class="status-radios no-print">
+              <label><input type="radio" name="st_${idx}" value="S|Sesuai" ${item.severity === 'Sesuai' ? 'checked' : ''} onchange="updateItemStatus(${idx}, 'S', 'Sesuai')"> ☑ S (Sesuai)</label>
+              <label><input type="radio" name="st_${idx}" value="OB|Observasi" ${item.severity === 'Observasi' ? 'checked' : ''} onchange="updateItemStatus(${idx}, 'OB', 'Observasi')"> ☑ OB (Observasi)</label>
+              <label><input type="radio" name="st_${idx}" value="TS|Minor" ${item.severity === 'Minor' ? 'checked' : ''} onchange="updateItemStatus(${idx}, 'TS', 'Minor')"> ☑ TS (Minor)</label>
+              <label><input type="radio" name="st_${idx}" value="TS|Mayor" ${item.severity === 'Mayor' ? 'checked' : ''} onchange="updateItemStatus(${idx}, 'TS', 'Mayor')"> ☑ TS (Mayor)</label>
+            </div>
+          </td>
+          <td>
+            <div class="evidence-snippet"><strong>Deteksi Dokumen:</strong> ${item.evidence}</div>
+            <textarea class="finding-textarea" oninput="updateItemNote(${idx}, this.value)">${item.note}</textarea>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Render Kertas Kerja Observasi Audit Lapangan (seluruh butir dapat diisi saat audit lapangan, atau dibiarkan kosong)
+    const findings = activeChecklistState.map((item, idx) => ({ ...item, idx }));
+
+    const fieldContainer = document.getElementById('fieldAuditContainer');
+    if (findings.length === 0) {
+      fieldContainer.innerHTML = '';
+    } else {
+      fieldContainer.innerHTML = findings.map(f => {
+        const cls = f.severity === 'Mayor' ? '' : (f.severity === 'Minor' ? 'minor' : (f.severity === 'Observasi' ? 'obs' : ''));
+        const borderOverride = f.status === 'S' ? 'style="border-left-color: var(--sesuai);"' : '';
+        const pillCls = f.severity === 'Mayor' ? 'p-major' : (f.severity === 'Minor' ? 'p-minor' : (f.severity === 'Observasi' ? 'p-obs' : 'p-sesuai'));
+        return `
+          <div class="field-audit-item ${cls}" ${borderOverride}>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
+              <div>
+                <span class="code-tag">${f.kode}</span>
+                <span class="pill ${pillCls}" style="margin-left:0.35rem;">Temuan ${f.severity} (${f.status})</span>
+              </div>
+              <span style="font-size:0.78rem; color:var(--slate-500);">Dokumen Pendukung: <strong>${f.bukti}</strong></span>
+            </div>
+            <p style="font-weight:700; font-size:0.9rem; margin-bottom:0.25rem;">${f.pernyataan}</p>
+            <p style="font-size:0.81rem; color:var(--primary); margin-bottom:0.3rem;"><strong>Pertanyaan Audit Lapangan:</strong> ${f.pertanyaanLapangan}</p>
+            <p style="font-size:0.81rem; color:var(--slate-700); margin-bottom:0.55rem;"><strong>Catatan Audit Dokumen:</strong> ${f.note}</p>
+            <div class="field">
+              <label>Hasil Observasi / Klarifikasi (Diisi Saat Audit Lapangan — Otomatis Masuk ke Form Daftar Tilik Word)</label>
+              <textarea rows="2" placeholder="Tuliskan hasil observasi, wawancara dengan Kaprodi/Tim Kurikulum, atau bukti fisik yang ditunjukkan saat visitasi..." oninput="updateFieldNote(${f.idx}, this.value)">${f.fieldNote}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  window.updateDocAvail = function(idx, isAvail) {
+    activeChecklistState[idx].docAvailable = isAvail;
+  };
+
+  window.updateItemStatus = function(idx, status, severity) {
+    activeChecklistState[idx].status = status;
+    activeChecklistState[idx].severity = severity;
+    renderWorkspace();
+  };
+
+  window.updateItemNote = function(idx, val) {
+    activeChecklistState[idx].note = val;
+  };
+
+  window.updateFieldNote = function(idx, val) {
+    activeChecklistState[idx].fieldNote = val;
+  };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // 1. Unduh Daftar Tilik Audit Lapangan sesuai Template yang Diunggah (.doc)
+  document.getElementById('btnExportDaftarTilik').addEventListener('click', () => {
+    if (!activeChecklistState.length) return;
+
+    const fakProdi = document.getElementById('auditeeName').value.trim() || '................................................';
+    const auditeeOfficial = document.getElementById('auditeeOfficial').value.trim() || '................................................';
+    const ketuaAuditor = document.getElementById('auditorLead').value.trim() || '................................................';
+    const anggota1 = document.getElementById('auditorMember1').value.trim() || '................................................';
+    const rawMember2 = document.getElementById('auditorMember2').value.trim();
+
+    let anggota2 = '................................................';
+    let kotaPenetapan = 'Surabaya';
+    if (rawMember2) {
+      if (/kota\s*:/i.test(rawMember2)) {
+        const parts = rawMember2.split(/\|?\s*kota\s*:/i);
+        anggota2 = parts[0].trim() || '................................................';
+        kotaPenetapan = parts[1].trim() || 'Surabaya';
+      } else {
+        anggota2 = rawMember2;
+      }
+    }
+
+    const now = new Date();
+    const hariTgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const jamStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const namaDokumen = auditeeFileNames.length ? auditeeFileNames.join(', ') : 'Dokumen Standar Kompetensi Lulusan (SKL)';
+    const halamanStr = auditeeTotalPages > 0 ? `${auditeeTotalPages} halaman` : '.......... halaman';
+
+    const rowsHtml = activeChecklistState.map((item, index) => {
+      const no = index + 1;
+      const adaMark = item.docAvailable ? '&#10003;' : '';
+      const tidakAdaMark = !item.docAvailable ? '&#10003;' : '';
+      const sMark = item.status === 'S' ? '&#10003;' : '';
+      const tsMark = item.status === 'TS' ? '&#10003;' : '';
+
+      const hasilObsText = item.fieldNote && item.fieldNote.trim()
+        ? escapeHtml(item.fieldNote.trim())
+        : '';
+
+      const catatanText = `[${item.severity}] ${escapeHtml(item.note)}`;
+
+      return `
+        <tr>
+          <td style="text-align:center; vertical-align:top;">${no}</td>
+          <td style="vertical-align:top;">
+            <strong>${escapeHtml(item.kode)}</strong> &mdash; ${escapeHtml(item.pernyataan)}<br/>
+            <span style="font-size:8pt; color:#333333;"><em>(${escapeHtml(item.regulasi.split(':')[0])})</em></span>
+          </td>
+          <td style="vertical-align:top;">
+            ${escapeHtml(item.pertanyaanLapangan)}
+          </td>
+          <td style="vertical-align:top;">${escapeHtml(item.bukti)}</td>
+          <td style="text-align:center; vertical-align:middle; font-size:11pt; font-weight:bold;">${adaMark}</td>
+          <td style="text-align:center; vertical-align:middle; font-size:11pt; font-weight:bold;">${tidakAdaMark}</td>
+          <td style="vertical-align:top;">${hasilObsText}</td>
+          <td style="text-align:center; vertical-align:middle; font-size:11pt; font-weight:bold;">${sMark}</td>
+          <td style="text-align:center; vertical-align:middle; font-size:11pt; font-weight:bold;">${tsMark}</td>
+          <td style="vertical-align:top;">${catatanText}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const templateDocHtml = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>Daftar Tilik Audit Mutu Internal</title>
+        <style>
+          @page Section1 {
+            size: 29.7cm 21.0cm;
+            mso-page-orientation: landscape;
+            margin: 1.4cm 1.4cm 1.4cm 1.4cm;
+          }
+          div.Section1 { page: Section1; }
+          body {
+            font-family: 'Times New Roman', serif;
+            font-size: 10pt;
+            color: #000000;
+          }
+          table.meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10pt;
+            font-size: 10pt;
+          }
+          table.meta-table td {
+            padding: 2.5pt 4pt;
+            vertical-align: top;
+          }
+          table.checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5pt;
+          }
+          table.checklist-table th, table.checklist-table td {
+            border: 1px solid #000000;
+            padding: 4.5pt 5pt;
+          }
+          table.checklist-table th {
+            background-color: #e8eef5;
+            font-weight: bold;
+            text-align: center;
+            vertical-align: middle;
+          }
+        </style>
+      </head>
+      <body>
+      <div class="Section1">
+        <h3 style="text-align:center; margin:0 0 10pt 0; letter-spacing:0.5pt; text-transform:uppercase;">DAFTAR TILIK AUDIT MUTU INTERNAL (AMI)</h3>
+
+        <!-- Tabel Identitas Header Persis Seperti Template -->
+        <table class="meta-table">
+          <tr>
+            <td width="13%">Hari/tanggal</td>
+            <td width="2%">:</td>
+            <td width="35%">${escapeHtml(hariTgl)}</td>
+            <td width="13%">Auditee</td>
+            <td width="2%">:</td>
+            <td width="35%">${escapeHtml(auditeeOfficial)}</td>
+          </tr>
+          <tr>
+            <td>Jam</td>
+            <td>:</td>
+            <td>${escapeHtml(jamStr)}</td>
+            <td>Auditor</td>
+            <td>:</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Fak/Prodi</td>
+            <td>:</td>
+            <td>${escapeHtml(fakProdi)}</td>
+            <td style="padding-left:14pt;">a. Ketua</td>
+            <td>:</td>
+            <td>${escapeHtml(ketuaAuditor)}</td>
+          </tr>
+          <tr>
+            <td>Nama Dokumen</td>
+            <td>:</td>
+            <td>${escapeHtml(namaDokumen)}</td>
+            <td style="padding-left:14pt;">b. Anggota</td>
+            <td>:</td>
+            <td>${escapeHtml(anggota1)}</td>
+          </tr>
+          <tr>
+            <td>Halaman</td>
+            <td>:</td>
+            <td>${escapeHtml(halamanStr)}</td>
+            <td style="padding-left:14pt;">c. Anggota</td>
+            <td>:</td>
+            <td>${escapeHtml(anggota2)}</td>
+          </tr>
+        </table>
+
+        <!-- Tabel 10 Kolom Persis Seperti Template Daftar Tilik -->
+        <table class="checklist-table">
+          <thead>
+            <tr>
+              <th width="3%">No</th>
+              <th width="11%">Referensi (Butir Mutu)</th>
+              <th width="21%">Pertanyaan</th>
+              <th width="15%">Dokumen Pendukung (saat Audit Dokumen)</th>
+              <th width="4.5%">Ada</th>
+              <th width="5.5%">Tidak ada</th>
+              <th width="17%">Hasil Observasi<br/>(diisi saat Audit Lapangan)</th>
+              <th width="3.5%">S</th>
+              <th width="3.5%">TS</th>
+              <th width="16%">Catatan<br/>(jika ada)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <p style="margin-top:8pt; font-size:9.5pt;">Catatan: S = Sesuai; TS = Tidak Sesuai</p>
+
+        <table border="0" width="100%" style="margin-top:14pt; font-size:10pt;">
+          <tr>
+            <td width="62%"></td>
+            <td width="38%" style="text-align:left;">
+              ${escapeHtml(kotaPenetapan)}, …………………………………<br/>
+              Ketua Auditor<br/><br/><br/><br/>
+              <strong>${escapeHtml(ketuaAuditor)}</strong><br/>
+              ...............................................................
+            </td>
+          </tr>
+        </table>
+      </div>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\ufeff', templateDocHtml], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Daftar-Tilik-AMI-${fakProdi.replace(/[^a-zA-Z0-9]/g, '_')}.doc`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // 2. Unduh Berita Acara Temuan AMI (.doc)
+  document.getElementById('btnExportWord').addEventListener('click', () => {
+    if (!activeChecklistState.length) return;
+    const auditee = document.getElementById('auditeeName').value.trim() || 'Unit / Program Studi Auditee';
+    const auditor = document.getElementById('auditorLead').value.trim() || 'Tim Auditor Mutu Internal';
+    const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const rowsHtml = activeChecklistState.map(item => `
+      <tr>
+        <td style="text-align:center; font-weight:bold;">${item.kode}</td>
+        <td>${escapeHtml(item.pernyataan)}<br><span style="font-size:8.5pt; color:#0f766e;"><em>${escapeHtml(item.regulasi)}</em></span></td>
+        <td>${escapeHtml(item.bukti)}</td>
+        <td style="text-align:center;">
+          ${item.status === 'S' ? '☑' : '☐'} S &nbsp;
+          ${item.status === 'TS' ? '☑' : '☐'} TS &nbsp;
+          ${item.status === 'OB' ? '☑' : '☐'} OB<br>
+          <strong>(${item.severity})</strong>
+        </td>
+        <td>${escapeHtml(item.note)}${item.fieldNote ? '<br><br><strong>Verifikasi Lapangan:</strong> ' + escapeHtml(item.fieldNote) : ''}</td>
+      </tr>
+    `).join('');
+
+    const docHtml = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+      <head><meta charset='utf-8'><title>Berita Acara Temuan Audit Mutu Internal</title></head>
+      <body style="font-family:'Times New Roman', serif; font-size:11pt;">
+        <h2 style="text-align:center; margin-bottom:4pt;">BERITA ACARA TEMUAN AUDIT MUTU INTERNAL (AMI)</h2>
+        <p style="text-align:center; margin-top:0; font-size:10pt;">Standar Kompetensi Lulusan (SKL) — Acuan: ${escapeHtml(customRegulationName)}</p>
+        <hr/>
+        <table border="0" cellpadding="3" width="100%" style="font-size:10.5pt; margin-bottom:10pt;">
+          <tr><td width="190"><strong>Fak / Prodi Auditee</strong></td><td>: ${escapeHtml(auditee)}</td></tr>
+          <tr><td><strong>Ketua Auditor Internal</strong></td><td>: ${escapeHtml(auditor)}</td></tr>
+          <tr><td><strong>Tanggal Audit</strong></td><td>: ${escapeHtml(tgl)}</td></tr>
+          <tr><td><strong>Dokumen Diperiksa</strong></td><td>: ${escapeHtml(auditeeFileNames.join(', ') || '-')}</td></tr>
+        </table>
+
+        <table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse; font-size:9.5pt;">
+          <thead>
+            <tr style="background:#09263c; color:#ffffff;">
+              <th width="55">Kode</th>
+              <th>Butir Pernyataan / Aspek Audit</th>
+              <th width="140">Bukti Dokumen Pendukung</th>
+              <th width="115">Status (S / TS / OB)</th>
+              <th>Catatan Temuan / Bukti Lapangan</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <br/><br/>
+        <table border="0" width="100%" style="font-size:10.5pt; text-align:center;">
+          <tr>
+            <td width="50%">Menyetujui,<br>Pimpinan Unit / Ketua Program Studi Auditee<br><br><br><br>( .................................................... )</td>
+            <td width="50%">Ketua Auditor Mutu Internal,<br><br><br><br><br>( ${escapeHtml(auditor)} )</td>
+          </tr>
+        </table>
+      </body></html>
+    `;
+
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Berita-Acara-AMI-SKL-${auditee.replace(/[^a-zA-Z0-9]/g, '_')}.doc`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
